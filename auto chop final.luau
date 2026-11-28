@@ -1,4 +1,4 @@
---[[ AUTO CHOP v18 (v17 + cek daun: pohon tanpa daun tidak ditebang & dikeluarkan dari daftar target) ]]--
+--[[ AUTO CHOP v19 (v18 + floating window lebih pendek, isi menu bisa di-scroll) ]]--
 
 local CONFIG = {
     TREE_KEYWORD      = "tree", -- nama model pohon mengandung kata ini
@@ -24,7 +24,7 @@ local CONFIG = {
     WALL_NAMES        = {"wall", "barrier", "boundary", "border", "invisible", "limit"}, -- part ber-nama ini juga dianggap dinding (walau terlihat)
 
     -- deteksi pohon yang sedang/sudah di-Chop player lain (lewat Attribute/Value di pohon)
-    OTHER_CHECK        = True, -- false = matikan deteksi pohon yang dipakai player lain
+    OTHER_CHECK        = true, -- false = matikan deteksi pohon yang dipakai player lain
     OTHER_EXPIRE       = 15,    -- detik: pohon yang dipakai player lain dilewati dulu, dicek lagi setelah waktu ini
     OTHER_ATTR_CHECK   = true,  -- baca Attribute / Value di pohon (mis. "BeingChopped", "Busy", "InUse", "ChoppedBy")
     OTHER_ATTR_WORDS   = {"chopping", "beingchopped", "choppedby", "busy", "occupied", "inuse", "in_use", "lockedby", "taken", "user"},
@@ -115,7 +115,9 @@ local COLORS = {
     accent = Color3.fromRGB(70, 200, 120),
 }
 
-local WIDTH, BAR_H, BODY_H = 260, 34, 464
+local WIDTH, BAR_H = 260, 34
+local BODY_H    = 240   -- tinggi area menu yang terlihat (sisanya di-scroll)
+local CONTENT_H = 464   -- tinggi total isi menu
 
 local frame = Instance.new("Frame")
 frame.Name = "Main"
@@ -175,11 +177,18 @@ miniBtn.TextSize = 11
 miniBtn.Text = "START"
 Instance.new("UICorner", miniBtn).CornerRadius = UDim.new(0, 6)
 
--- body
-local body = Instance.new("Frame", frame)
+-- body (bisa di-scroll: roda mouse / geser layar sentuh)
+local body = Instance.new("ScrollingFrame", frame)
 body.Size = UDim2.new(1, 0, 0, BODY_H)
 body.Position = UDim2.new(0, 0, 0, BAR_H)
 body.BackgroundTransparency = 1
+body.BorderSizePixel = 0
+body.CanvasSize = UDim2.new(0, 0, 0, CONTENT_H)
+body.ScrollingDirection = Enum.ScrollingDirection.Y
+body.ScrollBarThickness = 4
+body.ScrollBarImageColor3 = Color3.fromRGB(110, 115, 135)
+body.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+body.ElasticBehavior = Enum.ElasticBehavior.Never
 
 local function mkBtn(text, y, color)
     local b = Instance.new("TextButton", body)
